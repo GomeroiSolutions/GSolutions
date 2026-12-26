@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gomeroi Solutions CRM</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏗️</text></svg>">
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="logo.jpg" alt="Gomeroi Solutions" class="logo-img">
+        <div>
+          <h1>Gomeroi Solutions</h1>
+          <p>CRM</p>
+        </div>
+      </div>
+      <nav>
+        <button class="nav-btn active" data-view="dashboard">📊 Dashboard</button>
+        <button class="nav-btn" data-view="contacts">👥 Contacts</button>
+        <button class="nav-btn" data-view="leads">🎯 Leads</button>
+        <button class="nav-btn" data-view="deals">💼 Deals</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="export-btn" class="btn-secondary">Export Data</button>
+        <button id="import-btn" class="btn-secondary">Import Data</button>
+        <input type="file" id="import-file" accept=".json" style="display:none">
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="topbar">
+        <h2 id="view-title">Dashboard</h2>
+        <div class="topbar-actions">
+          <input type="search" id="global-search" placeholder="Search...">
+          <button id="add-btn" class="btn-primary">+ Add</button>
+        </div>
+      </header>
+
+      <!-- Dashboard View -->
+      <section id="dashboard-view" class="view active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>Contacts</h3>
+            <p id="stat-contacts">0</p>
+          </div>
+          <div class="stat-card">
+            <h3>Leads</h3>
+            <p id="stat-leads">0</p>
+          </div>
+          <div class="stat-card">
+            <h3>Open Deals</h3>
+            <p id="stat-deals">0</p>
+          </div>
+          <div class="stat-card">
+            <h3>Pipeline Value</h3>
+            <p id="stat-value">$0</p>
+          </div>
+        </div>
+        <div class="recent-section">
+          <h3>Recent Activity</h3>
+          <ul id="recent-activity"></ul>
+        </div>
+      </section>
+
+      <!-- Contacts View -->
+      <section id="contacts-view" class="view">
+        <div class="table-container">
+          <table id="contacts-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Company</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Position</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Leads View -->
+      <section id="leads-view" class="view">
+        <div class="table-container">
+          <table id="leads-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Company</th>
+                <th>Source</th>
+                <th>Status</th>
+                <th>Est. Value</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Deals View -->
+      <section id="deals-view" class="view">
+        <div class="pipeline">
+          <div class="pipeline-stage" data-stage="prospecting">
+            <h3>Prospecting</h3>
+            <div class="deals-list" id="deals-prospecting"></div>
+          </div>
+          <div class="pipeline-stage" data-stage="proposal">
+            <h3>Proposal</h3>
+            <div class="deals-list" id="deals-proposal"></div>
+          </div>
+          <div class="pipeline-stage" data-stage="negotiation">
+            <h3>Negotiation</h3>
+            <div class="deals-list" id="deals-negotiation"></div>
+          </div>
+          <div class="pipeline-stage" data-stage="won">
+            <h3>Won</h3>
+            <div class="deals-list" id="deals-won"></div>
+          </div>
+          <div class="pipeline-stage" data-stage="lost">
+            <h3>Lost</h3>
+            <div class="deals-list" id="deals-lost"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2 id="modal-title">Add Item</h2>
+      <form id="item-form">
+        <!-- Dynamic fields -->
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
