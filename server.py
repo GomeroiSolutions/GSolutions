@@ -1,17 +1,20 @@
 # Gomeroi Solutions CRM - Shared Backend
 # Simple FastAPI + SQLite server for multi-user live data
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel
 from typing import Optional, List
 import sqlite3
 import json
 import os
 from datetime import datetime
+import secrets
 
 app = FastAPI(title="Gomeroi Solutions CRM")
+security = HTTPBasic()
 
 # Allow frontend from anywhere (for team sharing)
 app.add_middleware(
@@ -23,6 +26,21 @@ app.add_middleware(
 )
 
 DB_PATH = "crm.db"
+
+# Basic Auth credentials from environment (set these in Render dashboard)
+CRM_USERNAME = os.environ.get("CRM_USERNAME", "admin")
+CRM_PASSWORD = os.environ.get("CRM_PASSWORD", "changeme")
+
+def verify_credentials(credentials: HTTPBasicCredentials = Depends(security)):
+    correct_username = secrets.compare_digest(credentials.username, CRM_USERNAME)
+    correct_password = secrets.compare_digest(credentials.password, CRM_PASSWORD)
+    if not (correct_username and correct_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Basic"},
+        )
+    return credentials.username
 
 def get_db():
     conn = sqlite3.connect(DB_PATH)
@@ -113,9 +131,9 @@ class Deal(BaseModel):
 def uid():
     return datetime.utcnow().strftime("%Y%m%d%H%M%S") + os.urandom(3).hex()
 
-# Endpoints
+# Endpoints (all protected by Basic Auth)
 @app.get("/api/data")
-def get_all_data():
+def get_all_data(username: str = Depends(verify_credentials)):
     conn = get_db()
     c = conn.cursor()
     contacts = [dict(r) for r in c.execute("SELECT * FROM contacts ORDER BY created DESC")]
@@ -126,7 +144,7 @@ def get_all_data():
     return {"contacts": contacts, "leads": leads, "deals": deals, "activity": activity}
 
 @app.post("/api/contacts")
-def create_or_update_contact(item: Contact):
+def create_or_update_contact(item: Contact, username: str = Depends(verify_credentials)):
     conn = get_db()
     c = conn.cursor()
     item_id = item.id or uid()
@@ -141,7 +159,7 @@ def create_or_update_contact(item: Contact):
     return {"id": item_id}
 
 @app.delete("/api/contacts/{item_id}")
-def delete_contact(item_id: str):
+def delete_contact(item_id: str, username: str = Depends(verify_credentials)):
     conn = get_db()
     c = conn.cursor()
     c.execute("DELETE FROM contacts WHERE id=?", (item_id,))
@@ -151,7 +169,7 @@ def delete_contact(item_id: str):
     return {"ok": True}
 
 @app.post("/api/leads")
-def create_or_update_lead(item: Lead):
+def create_or_update_lead(item: Lead, username: str = Depends(verify_credentials)):
     conn = get_db()
     c = conn.cursor()
     item_id = item.id or uid()
@@ -166,7 +184,7 @@ def create_or_update_lead(item: Lead):
     return {"id": item_id}
 
 @app.delete("/api/leads/{item_id}")
-def delete_lead(item_id: str):
+def delete_lead(item_id: str, username: str = Depends(verify_credentials)):
     conn = get_db()
     c = conn.cursor()
     c.execute("DELETE FROM leads WHERE id=?", (item_id,))
@@ -176,7 +194,7 @@ def delete_lead(item_id: str):
     return {"ok": True}
 
 @app.post("/api/leads/{item_id}/convert")
-def convert_lead(item_id: str):
+def convert_lead(item_id: str, username: str = Depends(verify_credentials)):
     conn = get_db()
     c = conn.cursor()
     c.execute("SELECT * FROM leads WHERE id=?", (item_id,))
@@ -196,7 +214,7 @@ def convert_lead(item_id: str):
     return {"contactId": contact_id}
 
 @app.post("/api/deals")
-def create_or_update_deal(item: Deal):
+def create_or_update_deal(item: Deal, username: str = Depends(verify_credentials)):
     conn = get_db()
     c = conn.cursor()
     item_id = item.id or uid()
@@ -211,7 +229,7 @@ def create_or_update_deal(item: Deal):
     return {"id": item_id}
 
 @app.delete("/api/deals/{item_id}")
-def delete_deal(item_id: str):
+def delete_deal(item_id: str, username: str = Depends(verify_credentials)):
     conn = get_db()
     c = conn.cursor()
     c.execute("DELETE FROM deals WHERE id=?", (item_id,))
@@ -220,7 +238,12 @@ def delete_deal(item_id: str):
     conn.close()
     return {"ok": True}
 
-# Serve the frontend
+# Serve the frontend (also protected)
+@app.get("/")
+def serve_index(username: str = Depends(verify_credentials)):
+    from fastapi.responses import FileResponse
+    return FileResponse("index.html")
+
 app.mount("/", StaticFiles(directory=".", html=True), name="static")
 
 if __name__ == "__main__":
