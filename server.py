@@ -68,7 +68,7 @@ def init_db():
     conn.commit()
     conn.close()
 
-# Seed sample data on first run
+# Seed real contacts from Gmail on first run
 def seed_if_empty():
     conn = get_db()
     c = conn.cursor()
@@ -76,21 +76,20 @@ def seed_if_empty():
     if c.fetchone()[0] == 0:
         now = datetime.utcnow().isoformat()
         contacts = [
-            ("c1", "Sarah Chen", "BuildRight Construction", "sarah@buildright.com.au", "0412 345 678", "Project Manager", "Sydney NSW", "Key contact for PPE and cleaning supplies", now),
-            ("c2", "James Wilson", "Metro Developments", "james@metrodev.com.au", "0423 456 789", "Procurement Lead", "Parramatta NSW", "Interested in signage solutions", now),
-        ]
-        leads = [
-            ("l1", "Emma Thompson", "Horizon Builders", "emma@horizon.com.au", "0434 567 890", "Website", "new", 15000, "Inquiry about project management services", now),
-            ("l2", "Michael Nguyen", "Coastal Sites", "michael@coastalsites.com.au", "0445 678 901", "Referral", "contacted", 8500, "Needs PPE workwear quote", now),
-        ]
-        deals = [
-            ("d1", "PPE Supply Contract - BuildRight", "c1", 25000, "negotiation", "2026-12-15", "Annual PPE supply", now),
-            ("d2", "Site Cleaning Package - Metro", "c2", 12000, "proposal", "2026-11-30", "Monthly cleaning services", now),
+            ("c1", "Nadia Galindo", "Easy Signs", "sales@easysigns.com.au", "", "Sales", "", "Invoice / consignment follow-up (Border Express)", now),
+            ("c2", "Marie Hei Hei", "Easy Signs", "sales@easysigns.com.au", "", "Sales", "", "RFQ responses - Central Highlands", now),
+            ("c3", "Lachlan Kerr", "Easy Signs", "sales@easysigns.com.au", "", "Sales", "", "RFQ / Central Highlands Regional Council", now),
+            ("c4", "Kacey Newton", "Artcraft", "KNewton@artcraft.com.au", "07 3248 4848", "Sales Coordinator", "", "Quote for RFQ-GHAC-261209", now),
+            ("c5", "Platinum Signs Team", "Platinum Signs", "info@platinumsigns.com.au", "", "Sales", "", "Quote Q-10617 for EST08515 Gate ID Signage", now),
+            ("c6", "LC Signage", "LC Signage / SignShop Online", "signshoponline@outlook.com", "0468 967 064", "", "", "Quote QU-0505 history", now),
+            ("c7", "National Safety Products", "National Safety Products", "info@nationalsafetyproducts.com.au", "", "", "", "RFQ sent for Central Highlands", now),
+            ("c8", "Conrad", "Gomeroi Solutions", "conradxu1@gmail.com", "", "", "", "Internal - tender updates", now),
+            ("c9", "Ansel Barragan Chen", "Remonta Services", "ansel.bc@remontaservices.com.au", "", "", "", "Forwarded EST08515 quote", now),
+            ("c10", "Mark Beetlestone", "PC Building / Puch Construction", "", "", "", "", "Client - RAAF WLM / EST08515", now),
+            ("c11", "Tarun Mallidi", "PC Building", "", "", "", "Brighton Le Sands NSW", "Delivery contact", now),
         ]
         c.executemany("INSERT INTO contacts VALUES (?,?,?,?,?,?,?,?,?)", contacts)
-        c.executemany("INSERT INTO leads VALUES (?,?,?,?,?,?,?,?,?,?)", leads)
-        c.executemany("INSERT INTO deals VALUES (?,?,?,?,?,?,?,?)", deals)
-        c.execute("INSERT INTO activity (text, time) VALUES (?, ?)", ("Sample data loaded", now))
+        c.execute("INSERT INTO activity (text, time) VALUES (?, ?)", ("Real contacts loaded from Gmail", now))
         conn.commit()
     conn.close()
 
